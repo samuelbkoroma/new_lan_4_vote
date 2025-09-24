@@ -26,69 +26,44 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<Candidate> candidates = [
     Candidate(
-      name: "Samura\nMatthew\nWilson\nKamara",
+      name: "Mohamed\nOmodu\nKamara",
       partySymbol: "assets/apc.png",
-      candidateImage: "assets/samura_kamara.png",
+      candidateImage: "assets/jagaban.png",
     ),
     Candidate(
-      name: "Julius\nMaada\nBio",
+      name: "Candidate",
       partySymbol: "assets/slpp.png",
-      candidateImage: "assets/maada_bio.png",
+      candidateImage: "assets/user.png",
     ),
     Candidate(
-      name: "Charles\nFrancis\nMargai",
+      name: "Candidate",
       partySymbol: "assets/pmdc.png",
-      candidateImage: "assets/charles_margai.png",
+      candidateImage: "assets/user.png",
     ),
     Candidate(
-      name: "Abdulahi\nDougakoro\nSaccoh",
+      name: "Candidate",
       partySymbol: "assets/rufp.png",
-      candidateImage: "assets/abdulahi_dougakoro_saccoh.png",
+      candidateImage: "assets/user.png",
     ),
     Candidate(
-      name: "Beresford\nVictor\nWilliams",
+      name: "Candidate",
       partySymbol: "assets/renip.png",
-      candidateImage: "assets/beresford_victor_williams.png",
+      candidateImage: "assets/user.png",
     ),
     Candidate(
-      name: "Mohamed\nChernor\nBah",
+      name: "Candidate",
       partySymbol: "assets/nda.png",
-      candidateImage: "assets/mohamed_chernor_bah.png",
+      candidateImage: "assets/user.png",
     ),
     Candidate(
-      name: "Iye\nKakay",
+      name: "Candidate",
       partySymbol: "assets/adp.png",
-      candidateImage: "assets/iye_kakay.png",
+      candidateImage: "assets/user.png",
     ),
     Candidate(
-      name: "Jonathan\nPatrick\nSandy",
+      name: "Candidate",
       partySymbol: "assets/nurp.png",
-      candidateImage: "assets/jonathan_patrick_sandy.png",
-    ),
-    Candidate(
-      name: "Mohamed\nJonjo",
-      partySymbol: "assets/cdp.png",
-      candidateImage: "assets/mohamed_jonjo.png",
-    ),
-    Candidate(
-      name: "Nabieu\nMusa\nKamara",
-      partySymbol: "assets/plp.png",
-      candidateImage: "assets/nabieu_musa_kamara.png",
-    ),
-    Candidate(
-      name: "Prince\nCoker",
-      partySymbol: "assets/pdp.png",
-      candidateImage: "assets/prince_coker.png",
-    ),
-    Candidate(
-      name: "Mohamed\nSowah\n-\nTuray",
-      partySymbol: "assets/udm.png",
-      candidateImage: "assets/mohamed_sowah_turay.png",
-    ),
-    Candidate(
-      name: "Saa\nHenry\nKabuta",
-      partySymbol: "assets/unpp.png",
-      candidateImage: "assets/saa_henry_kabuta.png",
+      candidateImage: "assets/user.png",
     ),
   ];
 
@@ -99,6 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Alignment imageAlignment = Alignment.center;
   bool outOfBound = false;
   Map<int, Alignment> imageAlignments = {};
+  Map<int, bool> isOutOfBounds = {}; // Track out of bounds per candidate
   ScrollController scrollController = ScrollController();
 
   void toggleImageVisibility() {
@@ -107,44 +83,98 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _setImageAlignment(Offset localPosition, int index) {
+  void _setImageAlignment(
+    Offset localPosition,
+    int index,
+    bool isVotingBox,
+    Offset? globalPosition,
+  ) {
     final z = MediaQuery.of(context).size.width * 0.06;
     final w = MediaQuery.of(context).size.width * 0.19;
     final x = localPosition.dx;
     final y = localPosition.dy;
     final double scrollPosition = scrollController.offset;
     Alignment alignment;
+    bool currentOutOfBound = false;
 
-    if (x < z) {
-      // Touch on the left border
-      alignment = Alignment.centerLeft + const FractionalOffset(-2, 0.5);
-      outOfBound = true;
-    } else if (x > w) {
-      // Touch on the right border
-      alignment = Alignment.centerRight - const FractionalOffset(-2, 0.5);
-      outOfBound = true;
-    } else if (y < z) {
-      // Touch on the top border
-      alignment = Alignment.topCenter + const FractionalOffset(0.5, -4);
-      outOfBound = true;
-    } else if (y > w) {
-      // Touch on the bottom border
-      alignment = Alignment.bottomCenter - const FractionalOffset(0.5, -4);
-      outOfBound = true;
+    if (isVotingBox) {
+      // Original logic for voting box
+      if (x < z) {
+        alignment = Alignment.centerLeft + const FractionalOffset(-2, 0.5);
+        currentOutOfBound = true;
+      } else if (x > w) {
+        alignment = Alignment.centerRight - const FractionalOffset(-2, 0.5);
+        currentOutOfBound = true;
+      } else if (y < z) {
+        alignment = Alignment.topCenter + const FractionalOffset(0.5, -4);
+        currentOutOfBound = true;
+      } else if (y > w) {
+        alignment = Alignment.bottomCenter - const FractionalOffset(0.5, -4);
+        currentOutOfBound = true;
+      } else {
+        alignment = Alignment.center;
+        currentOutOfBound = false;
+      }
     } else {
-      // Inside the box
-      alignment = Alignment.center;
-      outOfBound = false;
+      // For taps outside voting box - calculate position relative to entire container
+      currentOutOfBound =
+          true; // Always invalid when tapping outside voting box
+
+      // Convert local position to alignment within the entire container
+      double containerWidth = MediaQuery.of(context).size.width * 0.90;
+      double containerHeight = MediaQuery.of(context).size.width * 0.35;
+
+      // Calculate alignment based on tap position within the container
+      double alignmentX =
+          (localPosition.dx / containerWidth) * 2 -
+          1; // Convert to -1 to 1 range
+      double alignmentY =
+          (localPosition.dy / containerHeight) * 2 -
+          1; // Convert to -1 to 1 range
+
+      // Clamp values to ensure they stay within reasonable bounds
+      alignmentX = alignmentX.clamp(-1.0, 1.0);
+      alignmentY = alignmentY.clamp(-1.0, 1.0);
+
+      alignment = Alignment(alignmentX, alignmentY);
     }
+
     setState(() {
       imageAlignments[index] = alignment;
+      isOutOfBounds[index] = currentOutOfBound;
+      outOfBound = currentOutOfBound;
     });
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       scrollController.animateTo(
         scrollPosition,
         duration: const Duration(milliseconds: 500),
         curve: Curves.easeInOut,
       );
+    });
+  }
+
+  void _handleTap(TapUpDetails details, int index, bool isVotingBox) {
+    bool isGestureDisabled = selectedIndex.contains(index);
+    if (isGestureDisabled) return;
+
+    setState(() {
+      _setImageAlignment(
+        details.localPosition,
+        index,
+        isVotingBox,
+        details.globalPosition,
+      );
+      if (!selectedIndex.contains(index)) {
+        selectedIndex.add(index);
+      }
+      if (selectedIndex.isNotEmpty) {
+        isButtonVisible = true;
+        isImageVisible = true;
+      } else {
+        isButtonVisible = false;
+        isImageVisible = false;
+      }
     });
   }
 
@@ -198,118 +228,152 @@ class _HomeScreenState extends State<HomeScreen> {
                         right: screenWidth * 0.045,
                         top: screenWidth * 0.045,
                       ),
-                      child: Container(
-                        width: screenWidth * 0.90,
-                        height: screenWidth * 0.35,
-                        padding: EdgeInsets.symmetric(
-                          vertical: screenWidth * 0.06,
-                          horizontal: screenWidth * 0.03,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xffffffff),
-                          border: Border.all(
-                            color: const Color(0xffd0d3d6),
-                            width: 0.5,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTapUp: (TapUpDetails details) {
+                          _handleTap(details, index, false); // Not voting box
+                        },
+                        child: Container(
+                          width: screenWidth * 0.90,
+                          height: screenWidth * 0.35,
+                          padding: EdgeInsets.symmetric(
+                            vertical: screenWidth * 0.06,
+                            horizontal: screenWidth * 0.03,
                           ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: screenWidth * 0.2,
-                              height: screenWidth * 0.2,
-                              child: Image.asset(
-                                candidates[index].candidateImage,
-                                fit: BoxFit.fitWidth,
-                              ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xffffffff),
+                            border: Border.all(
+                              color: const Color(0xffd0d3d6),
+                              width: 0.5,
                             ),
-                            Expanded(
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
+                          ),
+                          child: Stack(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox(
-                                        width: screenWidth * 0.225,
-                                        child: Text(
-                                          candidates[index].name,
-                                          style: GoogleFonts.dmSans(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: screenWidth * 0.03,
-                                            height: 1.33,
-                                            color: const Color(0xff062347),
+                                  // Candidate Image - Tappable
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onTapUp: (TapUpDetails details) {
+                                      _handleTap(details, index, false);
+                                    },
+                                    child: SizedBox(
+                                      width: screenWidth * 0.2,
+                                      height: screenWidth * 0.2,
+                                      child: Image.asset(
+                                        candidates[index].candidateImage,
+                                        fit: BoxFit.fitWidth,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.translucent,
+                                      onTapUp: (TapUpDetails details) {
+                                        _handleTap(details, index, false);
+                                      },
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              SizedBox(
+                                                width: screenWidth * 0.225,
+                                                child: Text(
+                                                  candidates[index].name,
+                                                  style: GoogleFonts.poppins(
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize:
+                                                        screenWidth * 0.03,
+                                                    height: 1.33,
+                                                    color: const Color(
+                                                      0xff062347,
+                                                    ),
+                                                  ),
+                                                  textAlign: TextAlign.center,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                          textAlign: TextAlign.center,
+                                          SizedBox(
+                                            width: screenWidth * 0.10,
+                                            height: screenWidth * 0.10,
+                                            child: Image.asset(
+                                              candidates[index].partySymbol,
+                                              fit: BoxFit.fill,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  // Voting Box - Only valid taps here
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onTapUp: (TapUpDetails details) {
+                                      _handleTap(
+                                        details,
+                                        index,
+                                        true,
+                                      ); // Is voting box
+                                    },
+                                    child: Container(
+                                      width: boxSize,
+                                      height: boxSize,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: const Color(0xff86878a),
+                                          width: 1.5,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                  SizedBox(
-                                    width: screenWidth * 0.10,
-                                    height: screenWidth * 0.10,
-                                    child: Image.asset(
-                                      candidates[index].partySymbol,
-                                      fit: BoxFit.fill,
+                                      child: Stack(
+                                        children: [
+                                          if (isImageVisible &&
+                                              selectedIndex.contains(index) &&
+                                              (isOutOfBounds[index] == false))
+                                            Align(
+                                              alignment:
+                                                  imageAlignments[index] ??
+                                                  Alignment.center,
+                                              child: Image.asset(
+                                                "assets/finger_print.png",
+                                                width: imageSize,
+                                                height: imageSize,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                            GestureDetector(
-                              behavior: HitTestBehavior.translucent,
-                              onTapUp: (TapUpDetails details) {
-                                if (isGestureDisabled) return;
-                                setState(() {
-                                  _setImageAlignment(
-                                    details.localPosition,
-                                    index,
-                                  );
-                                  if (!selectedIndex.contains(index)) {
-                                    selectedIndex.add(index);
-                                  }
-                                  if (selectedIndex.isNotEmpty) {
-                                    isButtonVisible = true;
-                                    isImageVisible = true;
-                                  } else {
-                                    isButtonVisible = false;
-                                    isImageVisible = false;
-                                  }
-                                });
-                              },
-                              child: Container(
-                                width: boxSize,
-                                height: boxSize,
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: const Color(0xff86878a),
-                                    width: 1.5,
+                              // Fingerprint overlay for invalid taps (outside voting box)
+                              if (isImageVisible &&
+                                  selectedIndex.contains(index) &&
+                                  (isOutOfBounds[index] == true))
+                                Positioned.fill(
+                                  child: Align(
+                                    alignment:
+                                        imageAlignments[index] ??
+                                        Alignment.center,
+                                    child: Image.asset(
+                                      "assets/finger_print.png",
+                                      width: imageSize,
+                                      height: imageSize,
+                                    ),
                                   ),
                                 ),
-                                child: Stack(
-                                  children: [
-                                    if (isImageVisible &&
-                                        selectedIndex.contains(index))
-                                      Align(
-                                        alignment:
-                                            imageAlignments[index] ??
-                                            Alignment.center,
-                                        child: Image.asset(
-                                          "assets/finger_print.png",
-                                          width: imageSize,
-                                          height: imageSize,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -330,17 +394,28 @@ class _HomeScreenState extends State<HomeScreen> {
                     _showInvalidVoteMultipleDialog(
                       "You cannot vote for more than one candidate",
                     );
-                  } else if (outOfBound == true) {
-                    _showInvalidVoteDialog(
-                      "You placed your finger out of bounds.\n\nSee error type on Reference Page.\n\nGet voting guide on Case Page",
-                    );
                   } else {
-                    _showValidVoteDialog("Thank you for voting!");
+                    // Check if any selected candidate has invalid vote
+                    bool hasInvalidVote = false;
+                    for (int idx in selectedIndex) {
+                      if (isOutOfBounds[idx] == true) {
+                        hasInvalidVote = true;
+                        break;
+                      }
+                    }
+
+                    if (hasInvalidVote) {
+                      _showInvalidVoteDialog(
+                        "Invalid vote detected.\n\nYou tapped outside the voting box or placed your finger out of bounds.\n\nSee error type on Reference Page.\n\nGet voting guide on Case Page",
+                      );
+                    } else {
+                      _showValidVoteDialog("Thank you for voting!");
+                    }
                   }
                 },
                 label: Text(
                   'Vote',
-                  style: GoogleFonts.dmSans(
+                  style: GoogleFonts.poppins(
                     fontWeight: FontWeight.w500,
                     fontSize: screenWidth * 0.05,
                     height: 1.11,
@@ -377,7 +452,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         "Valid Vote",
-                        style: GoogleFonts.dmSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
                           height: 1.33,
@@ -388,7 +463,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 8),
                       Text(
                         message,
-                        style: GoogleFonts.dmSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
                           height: 1.33,
@@ -401,7 +476,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         'assets/correct.png',
                         width: 100,
                         height: 100,
-                        // Adjust the width and height as per your requirements
                       ),
                     ],
                   ),
@@ -440,7 +514,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         "Invalid Vote",
-                        style: GoogleFonts.dmSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
                           height: 1.33,
@@ -451,7 +525,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 8),
                       Text(
                         message,
-                        style: GoogleFonts.dmSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
                           height: 1.33,
@@ -460,12 +534,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 8),
-                      Image.asset(
-                        'assets/wrong.png',
-                        width: 100,
-                        height: 100,
-                        // Adjust the width and height as per your requirements
-                      ),
+                      Image.asset('assets/wrong.png', width: 100, height: 100),
                     ],
                   ),
                 ),
@@ -503,7 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         "Invalid Vote",
-                        style: GoogleFonts.dmSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
                           height: 1.33,
@@ -513,7 +582,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 8),
                       Text(
                         message,
-                        style: GoogleFonts.dmSans(
+                        style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
                           height: 1.33,
@@ -521,12 +590,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Image.asset(
-                        'assets/rights.png',
-                        width: 100,
-                        height: 100,
-                        // Adjust the width and height as per your requirements
-                      ),
+                      Image.asset('assets/rights.png', width: 100, height: 100),
                     ],
                   ),
                 ),
@@ -543,7 +607,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         );
                       },
-                      child: const Text("OK"),
+                      child: Text("OK", style: GoogleFonts.poppins()),
                     ),
                     TextButton(
                       onPressed: () {
@@ -556,7 +620,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         );
                       },
-                      child: const Text("Reference"),
+                      child: Text("Reference", style: GoogleFonts.poppins()),
                     ),
                     TextButton(
                       onPressed: () {
@@ -569,7 +633,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         );
                       },
-                      child: const Text("Case"),
+                      child: Text("Case", style: GoogleFonts.poppins()),
                     ),
                   ],
                 ),

@@ -63,7 +63,7 @@ class CountdownTimerWidgetState extends State<CountdownTimerWidget> {
           children: [
             Text(
               "Countdown to 2028\nELECTION",
-              style: GoogleFonts.dmSans(
+              style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 fontSize: width * 0.03,
                 height: 1.33,
@@ -109,8 +109,7 @@ class CountdownTimerWidgetState extends State<CountdownTimerWidget> {
               alignment: Alignment.bottomCenter,
               child: Text(
                 "VOTE!\nYour Voice Matters!",
-                style: TextStyle(
-                  fontFamily: 'DM Sans',
+                style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w700,
                   fontSize: width * 0.03,
                   height: 1.6,
@@ -135,7 +134,7 @@ class CountdownTimerWidgetState extends State<CountdownTimerWidget> {
       children: [
         Text(
           value,
-          style: GoogleFonts.dmSerifDisplay(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w400,
             fontSize: MediaQuery.of(context).size.width * 0.065,
             height: 1.17,
@@ -145,7 +144,7 @@ class CountdownTimerWidgetState extends State<CountdownTimerWidget> {
         ),
         Text(
           label,
-          style: GoogleFonts.dmSans(
+          style: GoogleFonts.poppins(
             fontWeight: FontWeight.w500,
             fontSize: MediaQuery.of(context).size.width * 0.02,
             height: 2,
